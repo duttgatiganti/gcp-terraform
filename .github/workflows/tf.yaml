@@ -72,8 +72,8 @@ jobs:
     - name: Verify GKE access step
       run: |
           kubectl auth whoami
-          kubectl get namespace "$NAMESPACE"
-          #kubectl auth can-i patch deployments -n "$NAMESPACE"
+          kubectl get namespace #"$NAMESPACE"
+          kubectl auth can-i patch deployments -n "$NAMESPACE"
           kubectl get nodes
 
       
