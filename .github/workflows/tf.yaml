@@ -73,7 +73,7 @@ jobs:
       run: |
           kubectl auth whoami
           #kubectl get namespace "$NAMESPACE"
-          kubectl auth can-i patch deployments -n "$NAMESPACE"
+          #kubectl auth can-i patch deployments -n "$NAMESPACE"
           kubectl get nodes
 
       
