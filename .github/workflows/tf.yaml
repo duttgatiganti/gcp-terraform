@@ -14,6 +14,11 @@ jobs:
   terraform:
     name: 'Terraform'
     runs-on: ubuntu-latest
+    env:
+      PROJECT_ID: 'project-a893daa6-2773-40f7-ac2' #${{ vars.GCP_PROJECT_ID }}
+      CLUSTER_NAME: 'cluster-1' #${{ vars.GKE_CLUSTER }}
+      LOCATION: 'us-east1-b' # ${{ vars.GKE_LOCATION }}
+      NAMESPACE: 'default' #${{ vars.GKE_NAMESPACE }}
 
 
     defaults:
@@ -37,8 +42,8 @@ jobs:
     #   uses: hashicorp/setup-terraform@v1
     #   with:
     #     cli_config_credentials_token: ${{ secrets.TF_API_TOKEN }}
-    - name: Setup Terraform step
-      uses: hashicorp/setup-terraform@v3
+    # - name: Setup Terraform step
+    #   uses: hashicorp/setup-terraform@v3
 
 
     # - name: Terraform Init
@@ -52,7 +57,23 @@ jobs:
 
     # - name: Terraform Apply
     #   run: terraform apply -auto-approve -input=false
-    - name: Terraform destroy step
-      run: terraform destroy -auto-approve
+    # - name: Terraform destroy step
+    #   run: terraform destroy -auto-approve
+    # 3. Connect to GKE cluster
+    - name: Get GKE credentials
+      uses: google-github-actions/get-gke-credentials@v3
+      with:
+          project_id: ${{ vars.GCP_PROJECT_ID }}
+          cluster_name: ${{ vars.GKE_CLUSTER }}
+          location: ${{ vars.GKE_LOCATION }}
+
+      # 4. Verify Kubernetes access
+    - name: Verify GKE access
+      run: |
+          kubectl auth whoami
+          kubectl get namespace "$NAMESPACE"
+          kubectl auth can-i patch deployments -n "$NAMESPACE"
+          kubectl get nodes
+
       
     
